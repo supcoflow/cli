@@ -34,10 +34,12 @@ export async function comandoEstado(d: DepsDeEstado, flags: { repo: string | nul
   // El repo se sabe sin sesión y sin red: sólo mira git.
   let repo: string | null = null;
   let raiz: string | null = null;
+  let sinRepo: { error: string; message: string } | null = null;
   try {
     ({ repo, raiz } = await repoPedido({ flagRepo: flags.repo, git: d.git, cwd: d.cwd }));
-  } catch {
-    // «no hay repo acá» no es un error del estado: se dice y se sigue.
+  } catch (e) {
+    // «no hay repo acá» no es un error del estado: se dice por qué y se sigue.
+    sinRepo = e instanceof FalloDeLaTerminal ? { error: e.error, message: e.message } : { error: "sin_repo", message: "I couldn't read this folder's git repo. Pass --repo owner/repo." };
   }
 
   let sesion: Sesion;
@@ -65,8 +67,9 @@ export async function comandoEstado(d: DepsDeEstado, flags: { repo: string | nul
     case "activa": lineas.push(`Session: ${sesion.usuario} in team ${sesion.equipo} (key in ${sesion.fuente}).`); break;
   }
   json.sesion = sesion;
-  lineas.push(repo !== null ? `Repo: ${repo}.` : "Repo: none found here (not a GitHub clone).");
+  lineas.push(sinRepo === null ? `Repo: ${repo}.` : `Repo: none. ${sinRepo.message}`);
   json.repo = repo;
+  if (sinRepo !== null) json.repo_error = sinRepo.error;
 
   let proyecto: Proyecto | null = null;
   let proyectoConsultado = false;
@@ -97,18 +100,21 @@ export async function comandoEstado(d: DepsDeEstado, flags: { repo: string | nul
   json.proyecto = proyecto?.id ?? null;
   json.configuracion = configuracion;
 
-  // El próximo paso: el primero que falta, en el orden del recorrido (login, repo, proyecto, sitios, chat).
+  // El próximo paso: el primero que falta, en el orden del recorrido (login, repo, proyecto, sitios, chat on, diagnose).
+  // Con --repo, cada paso sobre el proyecto lo repite: sigue hablando del mismo repo.
+  const r = flags.repo === null ? "" : ` --repo ${flags.repo}`;
   let siguiente: string;
   if (sesion.estado === "sin_sesion" || sesion.estado === "vencida") siguiente = "supcoflow login";
   else if (sesion.estado === "no_se_pudo_leer") siguiente = "unlock the keychain and run `supcoflow` again";
   else if (sesion.estado === "sin_red") siguiente = "check your connection and run `supcoflow` again";
-  else if (repo === null) siguiente = "run it inside a clone of your repo, or pass `--repo owner/repo`";
+  else if (repo === null) siguiente = flags.repo === null ? "run it inside a clone of your repo, or pass `--repo owner/repo`" : "pass `--repo` as owner/repo";
   else if (incoherente !== null) siguiente = incoherente;
   else if (!proyectoConsultado) siguiente = "run `supcoflow` again once the engine answers";
-  else if (proyecto === null) siguiente = "supcoflow repo connect, then supcoflow project create";
-  else if (configuracion === null) siguiente = "supcoflow config";
-  else if (configuracion.sitios === 0) siguiente = "supcoflow sites add --site https://your-app.example";
-  else siguiente = "supcoflow diagnose";
+  else if (proyecto === null) siguiente = `supcoflow repo connect${r}, then supcoflow project create${r}`;
+  else if (configuracion === null) siguiente = `supcoflow config${r}`;
+  else if (configuracion.sitios === 0) siguiente = `supcoflow sites add --site https://your-app.example${r}`;
+  else if (!configuracion.chat) siguiente = `supcoflow chat on${r}`;
+  else siguiente = `supcoflow diagnose${r}`;
   json.siguiente_paso = siguiente;
   lineas.push(`Next: ${siguiente}`, "More: `supcoflow --help` shows every command.");
   return { codigo: SALIDA.ok, json: { ok: true, estado: json }, texto: lineas.join("\n") };

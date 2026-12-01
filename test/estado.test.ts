@@ -72,8 +72,38 @@ describe("estado", () => {
   it("sin repo en la carpeta: lo dice y pide --repo", async () => {
     const r = await comandoEstado(deps({ git: async () => ({ codigo: 128, stdout: "" }) }), SIN_FLAGS);
     expect(r.codigo).toBe(SALIDA.ok);
-    expect(r.texto).toContain("Repo: none found here");
+    expect(r.texto).toContain("Repo: none. I couldn't find a GitHub repo here");
     expect(r.texto).toContain("--repo owner/repo");
+    expect(r.json).toMatchObject({ estado: { repo: null, repo_error: "sin_repo" } });
+  });
+
+  it("--repo mal escrito: dice que el valor está mal, no que falta --repo", async () => {
+    const r = await comandoEstado(deps(), { repo: "https://github.com/o/r" });
+    expect(r.codigo).toBe(SALIDA.ok);
+    expect(r.texto).toContain("Repo: none. The value of --repo must be owner/repo");
+    expect(r.texto).not.toContain("run it inside a clone");
+    expect(r.json).toMatchObject({ estado: { repo: null, repo_error: "repo_invalido" } });
+  });
+
+  it("origin con un alias SSH que no se resuelve: deja la guía para atar el clon", async () => {
+    const git = async (args: string[]) => (args[0] === "rev-parse" ? { codigo: 0, stdout: "/w/app\n" } : { codigo: 0, stdout: "git@mi-alias:Dueno/App.git\n" });
+    const r = await comandoEstado(deps({ git }), SIN_FLAGS);
+    expect(r.codigo).toBe(SALIDA.ok);
+    expect(r.texto).toContain("mi-alias");
+    expect(r.texto).toContain("supcoflow https://github.com/Dueno/App.git`");
+  });
+
+  it("sitios cargados y chat apagado: chat on", async () => {
+    const r = await comandoEstado(deps({ leerConfiguracion: async () => ({ chat: { habilitado: false }, sitios: ["https://a.example"] }) }), SIN_FLAGS);
+    expect(r.texto).toContain("Setup: chat off, 1 site(s).");
+    expect(r.texto).toContain("Next: supcoflow chat on\n");
+  });
+
+  it("con --repo, el próximo paso repite --repo", async () => {
+    const apagado = await comandoEstado(deps({ leerConfiguracion: async () => ({ chat: { habilitado: false }, sitios: ["https://a.example"] }) }), { repo: "Dueno/App" });
+    expect(apagado.texto).toContain("Next: supcoflow chat on --repo Dueno/App");
+    const prendido = await comandoEstado(deps(), { repo: "Dueno/App" });
+    expect(prendido.texto).toContain("Next: supcoflow diagnose --repo Dueno/App");
   });
 
   it("sin proyecto: repo connect y project create", async () => {
@@ -108,10 +138,10 @@ describe("estado", () => {
 });
 
 describe("el binario sin comando", () => {
-  const CLI = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+  const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
   const correr = (args: string[]) => {
     const casa = mkdtempSync(join(tmpdir(), "scf-estado-"));
-    return execFileSync("node", [CLI, ...args], {
+    return execFileSync("node", ["--experimental-transform-types", "--no-warnings", CLI, ...args], {
       encoding: "utf8", cwd: casa, stdio: ["ignore", "pipe", "pipe"],
       env: { PATH: process.env.PATH, HOME: casa, XDG_CONFIG_HOME: join(casa, "cfg"), SUPCOFLOW_SIN_LLAVERO: "1", SUPCOFLOW_API_URL: "http://localhost:9" },
     });
