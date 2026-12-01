@@ -12,6 +12,7 @@ import { guiaPublicar, guiaRevisar, guiaUsar, guiaVer, guiaVersiones } from "./c
 import { guiaStale } from "./comandos/guia-stale.ts";
 import { instalacionAnotar } from "./comandos/instalacion.ts";
 import { comandoCatalogo, datosFijar, politicaFijar } from "./comandos/datos-y-politica.ts";
+import { comandoEstado } from "./comandos/estado.ts";
 import { ayuda, comandoDescribir, DESCRIPCION } from "./comandos/describir.ts";
 import { loginInteractivo, loginStart, loginWait } from "./comandos/login.ts";
 import { comandoLogout } from "./comandos/logout.ts";
@@ -43,10 +44,11 @@ async function correr(argv: string[]): Promise<{ r: Resultado; json: boolean }> 
       // Alguien pudo escribir la clave en lugar del comando: lo que parece una clave no se repite.
       throw invalida("comando_desconocido", pareceUnaClave(comando) ? "Unknown command. Try `supcoflow --help`." : `Unknown command «${comando}». Try \`supcoflow --help\`.`);
     }
-    if (flags.help || comando === null) {
+    const ayudaCompleta = (): { r: Resultado; json: boolean } => {
       const texto = ayuda(comando);
       return { r: { codigo: SALIDA.ok, json: { ok: true, ayuda: texto }, texto }, json };
-    }
+    };
+    if (flags.help) return ayudaCompleta();
     const presentes: Record<string, boolean> = {
       start: flags.start, wait: flags.wait, noBrowser: flags.noBrowser, full: flags.full, repo: flags.repo !== null, install: flags.install !== null, test: flags.test !== null,
       site: flags.site !== null, title: flags.title !== null, greeting: flags.greeting !== null, theme: flags.theme.length > 0,
@@ -59,6 +61,13 @@ async function correr(argv: string[]): Promise<{ r: Resultado; json: boolean }> 
       dataRetention: flags.dataRetention !== null,
       filter: flags.filter !== null, page: flags.page !== null, perPage: flags.perPage !== null,
     };
+    // `supcoflow` solo: el estado de la cuenta y el próximo paso. Con cualquier otro flag que `--json` o `--repo`, sigue la ayuda de siempre.
+    if (comando === null) {
+      const otros = Object.keys(presentes).some((k) => k !== "repo" && presentes[k]) || flags.dryRun || flags.sobre !== null || flags.files.length > 0;
+      if (otros) return ayudaCompleta();
+      const e = entornoReal();
+      return { r: await comandoEstado({ ...e.proyecto, version: DESCRIPCION.version, leerConfiguracion: e.configurar.leerConfiguracion }, flags), json };
+    }
     const noAplica = flagQueNoAplica(comando, Object.keys(presentes).filter((k) => presentes[k]));
     if (noAplica !== null) throw invalida("flag_no_aplica", noAplica);
     const deMas = archivosDeMas(comando, flags.files.length);

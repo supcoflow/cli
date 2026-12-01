@@ -446,7 +446,7 @@ export const DESCRIPCION: {
       codigos: [0, 1, 2, 3, 4, 5, 6],
     },
   ],
-  flags_globales: ["--json: the result as a line of JSON on stdout; warnings go to stderr", "--help, -h: the help with examples"],
+  flags_globales: ["--json: the result as a line of JSON on stdout; warnings go to stderr", "--help, -h: the help with examples (`supcoflow` alone prints a short status and the next step instead; with --json, `estado.siguiente_paso`)"],
   facultades: [
     {
       nombre: "read",
