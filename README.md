@@ -24,6 +24,7 @@ From 0.12.0, `diagnose --json` and `test --json` (without `--authorize-spend`, a
 
 | Command | What it does |
 |---|---|
+| `supcoflow` | With no command: a short status (who you are, the repo, the project, what's set up) and the next step to take. It never fails for lack of a session or of network: it says what it knows and points at `supcoflow login`. `--json` prints it as one line (`estado.siguiente_paso` is the next step); `--repo owner/repo` picks the repo. The full help is `supcoflow --help`. |
 | `supcoflow login` | Opens the approval page in your browser and shows the link and the code too (the browser from 0.11.1; 0.11.0 only shows them, see [The contract](#the-contract)); you approve it in the console and the terminal keeps its key. |
 | `supcoflow login --start` | The first step alone: asks for the code, opens the link in your browser (from 0.11.1; 0.11.0 only shows the link, see [The contract](#the-contract)) and exits 5 with the link and the code. |
 | `supcoflow login --wait` | The second step: waits for the approval up to 90 s. If it hasn't arrived, exits 5: run it again. |
