@@ -4,7 +4,7 @@ The [Supcoflow](https://app.supcoflow.dev) terminal: sign in and manage the supp
 or from a code assistant that runs the commands for you.
 
 It signs you in and out, shows which account you are using, connects the repo with the GitHub App, creates
-its project, configures the chat, puts it in the app, and checks that a problem reaches an issue. (Unreleased: it also reads the project's reports and, for an agent with its own key, reads a report, asks for the pass and delivers its result.)
+its project, configures the chat, puts it in the app, and checks that a problem reaches an issue. (Since 0.12.1: it also reads the project's reports and, for an agent with its own key, reads a report, asks for the pass and delivers its result.)
 
 ## Install
 
@@ -42,8 +42,8 @@ From 0.12.0, `diagnose --json` and `test --json` (without `--authorize-spend`, a
 | `supcoflow widget` | What to paste into the app to get the chat (see «Put the chat in the app»). |
 | `supcoflow install record --skill 0.7.1 --file app/_supcoflow/support-chat.tsx` | Records in `.supcoflow/instalacion.json` which versions the chat was installed with, what was installed (the widget or the app's own interface), which files it lives in and which presentation contract it follows. |
 | `supcoflow agents show\|set-key\|check\|remove\|configure` | The AI account of each agent (the chat and the triage agent): see its state, set or replace the key, check it again, remove it, and choose the chat's model (see «The AI accounts of the agents»). |
-| `supcoflow reports list\|show\|investigate` | The project's reports as a person sees them in the console: the list with each state, one report's journey, and asking for its investigation (it spends). Unreleased (see «Reports and the agents' gate»). |
-| `supcoflow gate status\|read\|pass\|deliver\|fail` | What an AGENT does with its own key (`scf_ag_…`): see its state, read a report assigned to it, ask for the pass, deliver the result or say it couldn't. Unreleased (see «Reports and the agents' gate»). |
+| `supcoflow reports list\|show\|investigate` | The project's reports as a person sees them in the console: the list with each state, one report's journey, and asking for its investigation (it spends). New in 0.12.1 (see «Reports and the agents' gate»). |
+| `supcoflow gate status\|read\|pass\|deliver\|fail` | What an AGENT does with its own key (`scf_ag_…`): see its state, read a report assigned to it, ask for the pass, deliver the result or say it couldn't. New in 0.12.1 (see «Reports and the agents' gate»). |
 | `supcoflow diagnose` | Free: how far the installation is (N of 7, or N of 8 when the engine also counts the chat's AI account) and whether a test would go in (including whether this machine can save the test request and the triage agent's AI account). |
 | `supcoflow test` | The end-to-end test (see «Test the installation»). |
 | `supcoflow describe --json` | The whole contract (commands, flags, key capabilities, codes) in one line of JSON. `supcoflow describe <command> --json` (for example `describe diagnose` or `describe repo connect`) describes only that command and the exit codes it uses: much shorter. |
@@ -185,7 +185,7 @@ required: before that, `diagnose` says «N of 7» as always. `chat on` and `test
 
 ## Reports and the agents' gate
 
-**Unreleased: not in the published 0.12.0.** Two halves of the same door, with two different keys that never mix:
+**New in 0.12.1 (not in 0.12.0).** Two halves of the same door, with two different keys that never mix:
 
 - **`reports`** is for a **person**: the reports of the repo's project, as the console's inbox shows them. It uses the key `supcoflow login`
   leaves (or a read-only key, to read).
@@ -406,7 +406,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npx supcoflow@0.12.0 guide stale --base origin/${{ github.base_ref }}
+      - run: npx supcoflow@0.12.1 guide stale --base origin/${{ github.base_ref }}
 
   publish:                                 # only for a project of your own (it uses a personal key)
     if: github.event_name == 'push'
@@ -416,7 +416,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npx supcoflow@0.12.0 guide publish --from-github --json
+      - run: npx supcoflow@0.12.1 guide publish --from-github --json
         env:
           SUPCOFLOW_TOKEN: ${{ secrets.SUPCOFLOW_TOKEN }}
 ```

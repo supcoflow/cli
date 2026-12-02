@@ -7,9 +7,9 @@ const leer = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "u
 const COMANDOS = ["reports list", "reports show", "reports investigate", "gate status", "gate read", "gate pass", "gate deliver", "gate fail"];
 
 describe("etapa 2c: documentación", () => {
-  it("la versión no se movió: el release lo hace el dueño aparte", () => {
-    expect(JSON.parse(leer("package.json")).version).toBe("0.12.0");
-    expect(DESCRIPCION.version).toBe("0.12.0");
+  it("la versión es la 0.12.1 (el release lo publica el dueño aparte)", () => {
+    expect(JSON.parse(leer("package.json")).version).toBe("0.12.1");
+    expect(DESCRIPCION.version).toBe("0.12.1");
   });
 
   it("cada comando nuevo está en `describe` con sus flags y su código 4, y las facultades lo dicen", () => {

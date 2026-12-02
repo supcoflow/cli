@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.12.1 (2026-12-02)
 
-Not in the published 0.12.0; it will be in the next release (the number is not decided yet).
+Bare `supcoflow` now prints a short account status and the next step instead of the full help; also adds `reports` and `gate` (stage 2c).
 
 - `supcoflow config` shows a project nobody set a data agreement for as `closed (nobody has set it yet)` (the engine marks it `acuerdo_fijado: false`; an older engine's `acuerdo: null` reads the same), never «everything gets through». An answer with no `acuerdo` at all reads `not reported by the engine`. The note on what the agreement covers is now always shown. `install record` records such a project as having no agreement (`null`).
 - `describe --json` no longer says the `read` permission covers cases, issues, runs or costs: the terminal has no command to read them.
