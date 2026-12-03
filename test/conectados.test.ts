@@ -36,7 +36,7 @@ describe("connected list", () => {
     expect(r.texto).toContain('agc_inv_ejemplo  "Investigador del equipo"  (investigator, active, 2 active keys)');
     expect(r.texto).toContain("connected 2026-11-28 by octocat; last key use: 2026-12-02; last notice: 2026-12-01; notices go to agente.ejemplo.dev; signing-secret rotation in progress");
     expect(r.texto).toContain('agc_chat_ejemplo  "Chat de soporte"  (chat, active, 1 active key)');
-    expect(r.texto).toContain("last key use: never; store at almacen.ejemplo.dev");
+    expect(r.texto).toContain("last key use: none recorded; store at almacen.ejemplo.dev");
     expect(r.texto).toContain("(investigator, retired 2026-11-28, 0 active keys)");
     expect(r.texto).toMatch(/created, shown once and revoked in the console/);
   });

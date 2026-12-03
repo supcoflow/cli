@@ -1,8 +1,8 @@
 // `supcoflow connected list` — los agentes conectados del proyecto del repo, vistos por una PERSONA (etapa 3b de la reestructura, D17). El nombre no choca con `agents`
 // (los perfiles de la «cuenta de IA») ni con `gate` (lo que hace un agente con su propia clave).
 //
-// Sólo LISTA. Las claves de un agente se crean, se ven una sola vez y se revocan desde la consola (D17: una terminal con una clave robada no se fabrica otra puerta), y también
-// ahí se rota el secreto de firma y se retira un agente: acá no hay nada de eso, y el motor lo rechazaría (`requiere_consola`). Habla con
+// Sólo LISTA. Las claves de un agente se crean, se ven una sola vez y se revocan desde la consola (D17: una terminal con una clave robada no se fabrica otra puerta). Hoy el comando
+// sólo lista; rotar el secreto de firma y retirar un agente se hacen también en la consola, y acá no hay nada de eso (no es una regla permanente). Habla con
 // `GET /api/proyectos/{id}/agentes-conectados` con la clave personal que dejó `login` (o la de consulta, que alcanza para leer); la clave de un agente es 403 `clave_de_agente`.
 //
 // Lo que el motor nunca manda, y por lo tanto nunca sale: una clave, un secreto de firma, ni sus últimos cuatro, ni una dirección entera (de la dirección, sólo el host).
@@ -54,7 +54,7 @@ function aAgente(v: unknown): Agente | null {
   };
 }
 
-const dia = (f: string | null): string => (f === null ? "never" : f.slice(0, 10));
+const dia = (f: string | null, sinDato = "—"): string => (f === null ? sinDato : f.slice(0, 10));
 
 function lineas(a: Agente): string[] {
   const tipo = TIPO_EN_TEXTO[a.tipo] ?? a.tipo;
@@ -64,8 +64,8 @@ function lineas(a: Agente): string[] {
   const por = a.conectado_por === null ? "someone from the team" : a.conectado_por;
   const detalle = [
     `connected ${dia(a.conectado_en)} by ${por}`,
-    `last key use: ${dia(a.ultimo_uso_en)}`,
-    ...(a.tipo === "investigacion" ? [`last notice: ${dia(a.ultimo_aviso_en)}`] : []),
+    `last key use: ${dia(a.ultimo_uso_en, "none recorded")}`,
+    ...(a.tipo === "investigacion" ? [`last notice: ${dia(a.ultimo_aviso_en, "none recorded")}`] : []),
     ...(a.destino === null ? [] : [`${a.tipo === "investigacion" ? "notices go to" : "store at"} ${a.destino}`]),
     ...(a.rotacion_en_curso ? ["signing-secret rotation in progress (the notice carries both signatures)"] : []),
   ];

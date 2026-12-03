@@ -265,8 +265,8 @@ console shows the key once). The terminal only **lists** the connected agents: `
 investigator), the **host** its notices go to (never the full address) and whether a signing-secret rotation is in progress. It uses the key `supcoflow login` leaves (a read-only key reads too). `--json`
 prints `{ ok, proyecto, repo, total, activos, agentes: […] }`.
 
-It **only lists**. An agent's key (`scf_ag_…`) is created, **shown once** and revoked in the console, by an Owner with a session: a terminal with a stolen key can't mint another door. Rotating the signing
-secret and retiring an agent are also the console's. The command never shows a key, a signing secret or a full address. An agent's own key can't list (the engine answers 403 `clave_de_agente`, exit 4, and
+It **only lists**. An agent's key (`scf_ag_…`) is created, **shown once** and revoked in the console, by an Owner with a session: a terminal with a stolen key can't mint another door (that is the owner's decision D17, and it covers only creating, showing once and revoking keys). Today the command only lists; rotating the signing
+secret and retiring an agent are also done in the console, and this isn't presented as a permanent rule. The command never shows a key, a signing secret or a full address. An agent's own key can't list (the engine answers 403 `clave_de_agente`, exit 4, and
 the terminal tries no other credential); an agent works with `supcoflow gate`.
 
 (`connected` and not `agents`: `supcoflow agents` is the AI account of the chat and the triage agent, a different thing.)
