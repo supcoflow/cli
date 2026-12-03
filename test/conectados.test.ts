@@ -34,21 +34,30 @@ describe("connected list", () => {
     const r = await conectadosListar(armar().d, { repo: null });
     expect(r.texto).toContain("Connected agents of d/r: 3 in total, 2 active.");
     expect(r.texto).toContain('agc_inv_ejemplo  "Investigador del equipo"  (investigator, active, 2 active keys)');
-    expect(r.texto).toContain("connected 2026-11-28 by octocat; last key use: 2026-12-02; last notice: 2026-12-01; notices go to agente.ejemplo.dev; signing-secret rotation in progress");
+    expect(r.texto).toContain("connected 2026-11-28 by usr_0123456789abcdef; last key use: 2026-12-02; last notice: 2026-12-01; notices go to agente.ejemplo.dev; signing-secret rotation in progress");
     expect(r.texto).toContain('agc_chat_ejemplo  "Chat de soporte"  (chat, active, 1 active key)');
     expect(r.texto).toContain("last key use: none recorded; store at almacen.ejemplo.dev");
     expect(r.texto).toContain("(investigator, retired 2026-11-28, 0 active keys)");
     expect(r.texto).toMatch(/created, shown once and revoked in the console/);
   });
 
-  it("el JSON trae sólo la lista blanca; un correo en `conectado_por` no se repite", async () => {
+  it("el JSON trae sólo la lista blanca; `conectado_por` es el id `usr_…` que manda el motor", async () => {
     const r = await conectadosListar(armar().d, { repo: null });
     expect(r.json).toMatchObject({ ok: true, proyecto: "proj_ejemplo", repo: "d/r", total: 3, activos: 2 });
     const agentes = r.json.agentes as Record<string, unknown>[];
     expect(agentes[0]).toEqual({ ...AGENTES_CONECTADOS.agentes[0] });
-    expect(agentes[2]!.conectado_por).toBeNull();
-    expect(r.texto).toContain("connected 2026-11-01 by someone from the team");
-    expect(`${r.texto}${JSON.stringify(r.json)}`).not.toContain("ana@ejemplo.dev");
+    expect(agentes.map((a) => a.conectado_por)).toEqual(["usr_0123456789abcdef", "usr_fedcba9876543210", "usr_0123456789abcdef"]);
+    expect(r.texto).toContain("connected 2026-11-01 by usr_0123456789abcdef");
+  });
+
+  it("un `conectado_por` nulo o que no es un id `usr_` de 16 hex (un correo, un login) no se repite: «someone from the team»", async () => {
+    for (const raro of [null, "ana@ejemplo.dev", "octocat", "usr_0123", "usr_0123456789ABCDEF"]) {
+      const a = { ...AGENTES_CONECTADOS.agentes[0]!, conectado_por: raro };
+      const r = await conectadosListar(armar({ lista: ok({ agentes: [a] }) }).d, { repo: null });
+      expect((r.json.agentes as { conectado_por: unknown }[])[0]!.conectado_por).toBeNull();
+      expect(r.texto).toContain("by someone from the team");
+      if (raro !== null) expect(`${r.texto}${JSON.stringify(r.json)}`).not.toContain(raro);
+    }
   });
 
   it("sin agentes lo dice, y una dirección entera (con camino o secreto) no pasa: sólo el host", async () => {

@@ -108,7 +108,7 @@ describe("connected list: de punta a punta", () => {
     const agentes = j.agentes as Record<string, unknown>[];
     expect(agentes.map((a) => a.id)).toEqual(["agc_inv_ejemplo", "agc_chat_ejemplo", "agc_inv_viejo"]);
     expect(agentes[0]).toEqual(AGENTES_CONECTADOS.agentes[0]);
-    expect(agentes[2]).toMatchObject({ estado: "retirado", conectado_por: null, claves_activas: 0 });
+    expect(agentes[2]).toMatchObject({ estado: "retirado", conectado_por: "usr_0123456789abcdef", claves_activas: 0 });
   });
 
   it("el texto sale en inglés y dice que crear y revocar son de la consola", async () => {

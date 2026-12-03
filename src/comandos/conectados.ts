@@ -34,10 +34,8 @@ type Agente = {
   claves_activas: number | null; destino: string | null; rotacion_en_curso: boolean; ultimo_uso_en: string | null; ultimo_aviso_en: string | null;
 };
 
-// Quién lo conectó: el motor manda el login de GitHub, o —sin él— el correo o el id de la persona. Un correo o un id no se repiten: sólo lo que tiene forma de login.
-const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const quien = (v: unknown): string | null => (typeof v === "string" && LOGIN.test(v) && !UUID.test(v) ? v : null);
+// Quién lo conectó: el motor manda el id de la persona (`usr_` + 16 hex, supcoflow/supcoflow#221), no su login ni su correo. Sólo pasa lo que tiene esa forma.
+const quien = (v: unknown): string | null => (typeof v === "string" && /^usr_[0-9a-f]{16}$/.test(v) ? v : null);
 // Sólo el host (con puerto si lo tiene): nunca un camino, una query ni credenciales.
 const host = (v: unknown): string | null => (typeof v === "string" && /^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::[0-9]{1,5})?$/.test(v) ? v : null);
 

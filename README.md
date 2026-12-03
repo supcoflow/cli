@@ -261,7 +261,7 @@ console shows the key once). The terminal only **lists** the connected agents: `
 ## Connected agents
 
 **`supcoflow connected list`** lists the agents connected to the repo's project (the ones the console shows under «Connected agents»): the chat and the investigator. For each one: its name and type
-(`chat` or `investigator`), whether it is active or retired, who connected it (the GitHub login), how many of its keys are live, when a key was last used, when it was last notified (an
+(`chat` or `investigator`), whether it is active or retired, who connected it (the engine's id of that person, `usr_…`: not their login), how many of its keys are live, when a key was last used, when it was last notified (an
 investigator), the **host** its notices go to (never the full address) and whether a signing-secret rotation is in progress. It uses the key `supcoflow login` leaves (a read-only key reads too). `--json`
 prints `{ ok, proyecto, repo, total, activos, agentes: […] }`.
 
