@@ -267,3 +267,13 @@ describe("etapa 2c: los comandos y los flags nuevos", () => {
     }
   });
 });
+
+// ─── Etapa 3b: `connected list` ────────────────────────────────────────────────────────────────────────────────────
+describe("etapa 3b: `connected list`", () => {
+  it("es un comando de dos palabras y no se confunde con `agents`", () => {
+    expect(leerArgumentos(["connected", "list"]).comando).toBe("connected list");
+    expect(leerArgumentos(["connected", "list", "--repo", "d/r", "--json"]).flags).toMatchObject({ repo: "d/r", json: true });
+    expect(leerArgumentos(["agents", "show"]).comando).toBe("agents show");
+  });
+
+});

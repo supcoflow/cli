@@ -20,6 +20,7 @@ import { diagnosticar, probar } from "./comandos/probar.ts";
 import { proyectoCrear, proyectoVer } from "./comandos/proyecto.ts";
 import { puertaEntregar, puertaEstado, puertaFallo, puertaLeer, puertaPase } from "./comandos/puerta.ts";
 import { comandoQuienSoy } from "./comandos/quien-soy.ts";
+import { conectadosListar } from "./comandos/conectados.ts";
 import { reportesInvestigar, reportesListar, reportesVer } from "./comandos/reportes.ts";
 import { repoConectarInteractivo, repoConectarStart, repoConectarWait } from "./comandos/repo-conectar.ts";
 import { widget } from "./comandos/widget.ts";
@@ -170,6 +171,8 @@ async function correr(argv: string[]): Promise<{ r: Resultado; json: boolean }> 
         return { r: await reportesVer(e.reportes, flags), json };
       case "reports investigate":
         return { r: await reportesInvestigar(e.reportes, flags), json };
+      case "connected list":
+        return { r: await conectadosListar(e.conectados, flags), json };
       case "gate status":
         return { r: await puertaEstado(e.puerta, flags), json };
       case "gate read":

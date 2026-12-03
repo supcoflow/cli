@@ -20,7 +20,7 @@ describe("describe --json", () => {
     expect(r.json.ok).toBe(true);
     const comandos = r.json.comandos as { nombre: string }[];
     expect(comandos.map((c) => c.nombre).slice(0, 7)).toEqual(["login", "logout", "whoami", "describe", "repo connect", "project create", "project show"]);
-    expect(comandos).toHaveLength(43);
+    expect(comandos).toHaveLength(44);
     expect(Object.keys(r.json.codigos as object)).toEqual(["0", "1", "2", "3", "4", "5", "6"]);
     const facultades = r.json.facultades as { nombre: string; con_api_key: boolean }[];
     const sin = facultades.filter((f) => !f.con_api_key).map((f) => f.nombre);
@@ -89,8 +89,8 @@ describe("describe --json", () => {
 
   it("todo comando de configurar declara el 4: sin proyecto en el repo, o una clave de consulta que no escribe", () => {
     const configurar = DESCRIPCION.comandos.filter((c) => !["login", "logout", "whoami", "describe", "repo connect", "project create", "project show", "catalog", "diagnose", "test"].includes(c.nombre));
-    // Los 25 de configurar y de los agentes, más los tres de `reports` y los cinco de `gate` (etapa 2c).
-    expect(configurar).toHaveLength(33);
+    // Los 25 de configurar y de los agentes, más los tres de `reports`, los cinco de `gate` (etapa 2c) y `connected list` (etapa 3b).
+    expect(configurar).toHaveLength(34);
     for (const c of configurar) expect(c.codigos, c.nombre).toContain(4);
   });
 

@@ -527,3 +527,12 @@ describe("etapa 2c: flags de `reports` y de `gate`", () => {
     for (const c of ["gate pass", "gate deliver", "gate fail", "gate status", "reports investigate"]) expect(sin(c, "full"), c).not.toBeNull();
   });
 });
+
+describe("etapa 3b: flags de `connected list`", () => {
+  const sin = (c: string, ...f: string[]) => flagQueNoAplica(c, f);
+
+  it("--repo es de `connected list` (el proyecto sale del repo); no tiene flag de clave, ni --id ni --full ni --dry-run de más", () => {
+    expect(sin("connected list", "repo")).toBeNull();
+    for (const f of ["id", "full", "filter", "page", "perPage", "fromEnv", "agent", "authorizeSpend"]) expect(sin("connected list", f), f).not.toBeNull();
+  });
+});

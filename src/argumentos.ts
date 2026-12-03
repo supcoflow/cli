@@ -35,6 +35,7 @@ export const COMANDOS_COMPUESTOS = [
   "install record",
   "agents show", "agents set-key", "agents check", "agents remove", "agents configure",
   "reports list", "reports show", "reports investigate",
+  "connected list",
   "gate status", "gate read", "gate pass", "gate deliver", "gate fail",
 ] as const;
 // Sólo estas primeras palabras admiten una segunda: cualquier otro par sigue siendo «de más». Entran también las de

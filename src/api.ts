@@ -716,6 +716,14 @@ export function listarReportes(api: URL, clave: string, proyectoId: string, c: C
   return conBearer(api, clave, `${rutaDeLosReportes(proyectoId)}${consulta}`, { method: "GET" }, f, PLAZO_DE_ALTA_MS);
 }
 
+// ---- Los agentes conectados (etapa 3b: la terminal LISTA; crear, revocar y rotar son de la consola, D17) ----
+//
+// `GET /api/proyectos/{id}/agentes-conectados` con la clave personal (o la de consulta) de `login`. Una clave de agente es 403 `clave_de_agente`. El cuerpo vuelve crudo
+// (como los de arriba) y quien lo usa saca sólo campos de una lista blanca: el motor nunca manda claves ni secretos, y esta terminal tampoco los repetiría.
+export function listarAgentesConectados(api: URL, clave: string, proyectoId: string, f: Fetch): Promise<Respuesta> {
+  return conBearer(api, clave, `/api/proyectos/${encodeURIComponent(proyectoId)}/agentes-conectados`, { method: "GET" }, f, PLAZO_DE_ALTA_MS);
+}
+
 export function leerElRecorrido(api: URL, clave: string, proyectoId: string, reporteId: string, f: Fetch): Promise<Respuesta> {
   return conBearer(api, clave, `${rutaDeLosReportes(proyectoId)}/${encodeURIComponent(reporteId)}`, { method: "GET" }, f, PLAZO_DE_ALTA_MS);
 }
