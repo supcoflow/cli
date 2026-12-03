@@ -12,7 +12,7 @@ import {
   buscarProyecto, canjear, configurar, leerDiagnostico, leerPrueba, leerWidget, pedirPrueba, crearConexion, crearProyecto, elegirOrigen, esClaveDeConsultaDelProyecto, leerCatalogo, leerConfiguracion, leerGuia, leerProyecto,
   listarClaves, pedirCodigo, quienSoy, revocarPropia, subirLogo, ultimaConexion, urlDeLaApi, publicarGuia, revisarGuia, leerVersionesDeLaGuia, type Yo,
   configurarElChat, leerCuentasDeIa, ponerCuentaDeIa, quitarCuentaDeIa, validarCuentaDeIa,
-  listarReportes, leerElRecorrido, pedirLaInvestigacion, leerElEstadoDelAgente, leerElReporteDeLaPuerta, pedirElPase, entregarElResultado, avisarElFallo,
+  listarReportes, listarAgentesConectados, leerElRecorrido, pedirLaInvestigacion, leerElEstadoDelAgente, leerElReporteDeLaPuerta, pedirElPase, entregarElResultado, avisarElFallo,
 } from "./api.ts";
 import { entradaOculta } from "./clave-sin-eco.ts";
 import type { DepsDeAgentes } from "./comandos/agentes.ts";
@@ -29,6 +29,7 @@ import type { DepsDeLogin } from "./comandos/login.ts";
 import type { DepsDePrueba } from "./comandos/probar.ts";
 import type { DepsDeProyecto } from "./comandos/proyecto.ts";
 import type { DepsDePuerta } from "./comandos/puerta.ts";
+import type { DepsDeConectados } from "./comandos/conectados.ts";
 import type { DepsDeReportes } from "./comandos/reportes.ts";
 import type { DepsDeConexion } from "./comandos/repo-conectar.ts";
 import { almacenDeArchivo, type FsMinimo } from "./guardado/archivo.ts";
@@ -511,6 +512,7 @@ export type Entorno = {
   claves: DepsDeClaves;
   agentes: DepsDeAgentes;
   reportes: DepsDeReportes;
+  conectados: DepsDeConectados;
   puerta: DepsDePuerta;
   widget: DepsDeWidget;
   instalacion: DepsDeInstalacion;
@@ -652,6 +654,11 @@ export function entornoReal(env: Record<string, string | undefined> = process.en
       recorrido: (a, clave, id, reporteId) => leerElRecorrido(a, clave, id, reporteId, fetch),
       investigar: (a, clave, id, reporteId) => pedirLaInvestigacion(a, clave, id, reporteId, fetch),
       leerDiagnostico: (a, clave, id) => leerDiagnostico(a, clave, id, fetch),
+    },
+    // Etapa 3b. `conectados`: los agentes conectados del proyecto, vistos por una persona (sólo lista; crear y revocar son de la consola).
+    conectados: {
+      ...configurarEnElMotor,
+      listar: (a, clave, id) => listarAgentesConectados(a, clave, id, fetch),
     },
     puerta: {
       api, env, avisar,

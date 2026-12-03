@@ -335,6 +335,16 @@ export const DESCRIPCION: {
       codigos: [0, 1, 2, 3, 4, 6],
     },
     {
+      nombre: "connected list",
+      resumen: "Lists the connected agents of the repo's project (the console's «Connected agents»), for a PERSON signed in (`login`; a read-only key can read too). It only LISTS: an agent's key is created, shown once and revoked in the console (a person with a console session and the Owner role): that is the owner's decision D17, which covers only creating, showing once and revoking keys. Today the command only lists; rotating the signing secret and retiring an agent are also done in the console, and there is no command for any of that here. Each agent: `id`, `nombre`, `tipo` (chat or investigacion), `estado` (activo or retirado), who connected it (`conectado_por`: the engine's id of that person, `usr_` + 16 hex, or null; never a login or an email, and the text says «someone from the team» when it is null), `conectado_en`, `retirado_en`, `claves_activas` (how many keys are live), `destino` (ONLY the host of the notice address or the store: never the full address), `rotacion_en_curso`, `ultimo_uso_en` (the last time one of its keys got in) and `ultimo_aviso_en`. It never shows a key, a signing secret (not even its last four characters) or a full address. A key of an agent (`scf_ag_…`) can't list: 403 `clave_de_agente` (exit 4), and no other credential is tried. An unknown project (or one of another team) exits 3 proyecto_inexistente. The name is `connected` and not `agents`: `agents` is the AI account of the chat and the triage agent.",
+      flags: [
+        "--repo owner/repo: the repo, if it isn't this folder's «origin»",
+        "--json: { ok, proyecto, repo, total, activos, agentes: [{ id, nombre, tipo, estado, conectado_por, conectado_en, retirado_en, claves_activas, destino, rotacion_en_curso, ultimo_uso_en, ultimo_aviso_en }] }",
+      ],
+      ejemplos: ["supcoflow connected list", "supcoflow connected list --json"],
+      codigos: [0, 1, 2, 3, 4],
+    },
+    {
       nombre: "gate status",
       resumen: "An AGENT sees its own state with ITS key (`scf_ag_…`, created in the console; it is not the key `login` leaves): name, type (chat or investigation), project, whether it is active and is the project's active investigator, who connected it (the GitHub login, or «someone from the team»), the last notice (when, attempts, the status it answered) and how many assigned reports it hasn't delivered (a failure notice counts as delivered). A chat agent gets no notices or assigned reports: those fields are null (not applicable, which is not zero). No key, secret or email is ever in the answer. The project comes from the key: there is no --repo. THE KEY: it never goes as an argument (there is no flag for it: `--key` is flag_desconocido) nor through stdin, and it isn't saved anywhere. It is read from the environment variable `--from-env NAME` names, or from `SUPCOFLOW_AGENT_KEY`, or typed without echo in an interactive terminal (never with --json: no command asks anything with --json except `agents set-key`); with none of them it exits 2 sin_clave_de_agente and asks for nothing. What looks like a person's key exits 3 es_una_clave_de_persona and is not sent. A 401 (the key is revoked or invalid: exit 2) and a 403 (this key can't do that: exit 4 tipo_de_clave / solo_agentes) are said clearly and NO other credential is tried. Nothing the engine says is printed as free text: only fixed phrases and validated fields.",
       flags: [
@@ -450,7 +460,7 @@ export const DESCRIPCION: {
   facultades: [
     {
       nombre: "read",
-      incluye: "Identity and team, projects, configuration, installation state, reading and checking the guide (guide check, guide show, guide versions); guide stale needs none (it only reads git). The project's reports and one report's journey (reports list, reports show; they carry no report text). There is no command to read issues, runs or costs",
+      incluye: "Identity and team, projects, configuration, installation state, reading and checking the guide (guide check, guide show, guide versions); guide stale needs none (it only reads git). The project's reports and one report's journey (reports list, reports show; they carry no report text), and its connected agents (connected list; never a key or a secret). There is no command to read issues, runs or costs",
       con_api_key: true,
     },
     {

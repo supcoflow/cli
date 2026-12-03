@@ -113,3 +113,21 @@ export const DIAGNOSTICO = {
   listo: true, politica: "relevar", puntos: [{ punto: "chat", ok: true, mensaje: "El chat está prendido.", grupo: "instalacion" }],
   techo_usd: 2, saldo_usd: 7.5, tope_usd: 10, comprometido_usd: 2.5, prueba_abierta: null,
 };
+
+// Etapa 3b: `GET /api/proyectos/{id}/agentes-conectados` (la forma de `cuerpoDeAgente`, supcoflow/supcoflow#221). Nunca trae una clave, un secreto, los últimos cuatro de la firma ni una dirección entera.
+export const AGENTES_CONECTADOS = {
+  agentes: [
+    {
+      id: "agc_inv_ejemplo", nombre: "Investigador del equipo", tipo: "investigacion", estado: "activo", conectado_por: "usr_0123456789abcdef", conectado_en: "2026-11-28T10:00:00.000Z", retirado_en: null,
+      claves_activas: 2, destino: "agente.ejemplo.dev", rotacion_en_curso: true, ultimo_uso_en: "2026-12-02T09:30:00.000Z", ultimo_aviso_en: "2026-12-01T12:00:00.000Z",
+    },
+    {
+      id: "agc_chat_ejemplo", nombre: "Chat de soporte", tipo: "chat", estado: "activo", conectado_por: "usr_fedcba9876543210", conectado_en: "2026-11-27T08:00:00.000Z", retirado_en: null,
+      claves_activas: 1, destino: "almacen.ejemplo.dev", rotacion_en_curso: false, ultimo_uso_en: null, ultimo_aviso_en: null,
+    },
+    {
+      id: "agc_inv_viejo", nombre: "Investigador anterior", tipo: "investigacion", estado: "retirado", conectado_por: "usr_0123456789abcdef", conectado_en: "2026-11-01T08:00:00.000Z", retirado_en: "2026-11-28T09:59:00.000Z",
+      claves_activas: 0, destino: null, rotacion_en_curso: false, ultimo_uso_en: "2026-11-20T08:00:00.000Z", ultimo_aviso_en: "2026-11-20T08:05:00.000Z",
+    },
+  ],
+};

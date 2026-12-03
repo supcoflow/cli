@@ -43,6 +43,7 @@ From 0.12.0, `diagnose --json` and `test --json` (without `--authorize-spend`, a
 | `supcoflow install record --skill 0.7.1 --file app/_supcoflow/support-chat.tsx` | Records in `.supcoflow/instalacion.json` which versions the chat was installed with, what was installed (the widget or the app's own interface), which files it lives in and which presentation contract it follows. |
 | `supcoflow agents show\|set-key\|check\|remove\|configure` | The AI account of each agent (the chat and the triage agent): see its state, set or replace the key, check it again, remove it, and choose the chat's model (see «The AI accounts of the agents»). |
 | `supcoflow reports list\|show\|investigate` | The project's reports as a person sees them in the console: the list with each state, one report's journey, and asking for its investigation (it spends). New in 0.12.1 (see «Reports and the agents' gate»). |
+| `supcoflow connected list` | The agents connected to the project, as the console's «Connected agents» lists them: who connected each one, how many keys are live, when it was last used and the host its notices go to. It only lists (see «Connected agents»). |
 | `supcoflow gate status\|read\|pass\|deliver\|fail` | What an AGENT does with its own key (`scf_ag_…`): see its state, read a report assigned to it, ask for the pass, deliver the result or say it couldn't. New in 0.12.1 (see «Reports and the agents' gate»). |
 | `supcoflow diagnose` | Free: how far the installation is (N of 7, or N of 8 when the engine also counts the chat's AI account) and whether a test would go in (including whether this machine can save the test request and the triage agent's AI account). |
 | `supcoflow test` | The end-to-end test (see «Test the installation»). |
@@ -255,7 +256,25 @@ failure). If a network error or a 5xx leaves you not knowing whether it arrived,
 **exactly the same file** again. Engine errors say the contract's problem as `field:code` (`diagnostico.titulo:too_big`), never the values.
 
 **Pending (not in the terminal):** registering an agent and its store address (`agentes_conectados.almacen_url`) is done in the console, and creating or revoking its keys too (the
-console shows the key once). There is no route for it in the engine yet. A command to **list** the connected agents will come with a name that doesn't clash with `agents`.
+console shows the key once). The terminal only **lists** the connected agents: `supcoflow connected list` (see «Connected agents»).
+
+## Connected agents
+
+**`supcoflow connected list`** lists the agents connected to the repo's project (the ones the console shows under «Connected agents»): the chat and the investigator. For each one: its name and type
+(`chat` or `investigator`), whether it is active or retired, who connected it (the engine's id of that person, `usr_…`: not their login), how many of its keys are live, when a key was last used, when it was last notified (an
+investigator), the **host** its notices go to (never the full address) and whether a signing-secret rotation is in progress. It uses the key `supcoflow login` leaves (a read-only key reads too). `--json`
+prints `{ ok, proyecto, repo, total, activos, agentes: […] }`.
+
+It **only lists**. An agent's key (`scf_ag_…`) is created, **shown once** and revoked in the console, by an Owner with a session: a terminal with a stolen key can't mint another door (that is the owner's decision D17, and it covers only creating, showing once and revoking keys). Today the command only lists; rotating the signing
+secret and retiring an agent are also done in the console, and this isn't presented as a permanent rule. The command never shows a key, a signing secret or a full address. An agent's own key can't list (the engine answers 403 `clave_de_agente`, exit 4, and
+the terminal tries no other credential); an agent works with `supcoflow gate`.
+
+(`connected` and not `agents`: `supcoflow agents` is the AI account of the chat and the triage agent, a different thing.)
+
+```bash
+supcoflow connected list
+supcoflow connected list --json
+```
 
 ## The guide
 

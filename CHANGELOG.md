@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Not in the published 0.12.1; it will be in the next release (the number is not decided yet).
+
+- **New: `connected list`** (stage 3b): lists the agents connected to the repo's project, as the console's «Connected agents» shows them, with the key `login` leaves (a read-only key reads too). It only lists: an agent's key is created, shown once and revoked in the console. It never shows a key, a signing secret or a full address (only the host). An agent's own key gets 403 `clave_de_agente` (exit 4). `--repo` also belongs to it. See «Connected agents» in the README.
+
 ## 0.12.1 (2026-12-02)
 
 Bare `supcoflow` now prints a short account status and the next step instead of the full help; also adds `reports` and `gate` (stage 2c).
